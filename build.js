@@ -1,6 +1,20 @@
 const fs=require("fs"),path=require("path");
 const root=__dirname,dist=path.join(root,"dist");
-function readJSON(p){return JSON.parse(fs.readFileSync(path.join(root,p),"utf8"))}
+function readJSON(p){
+  const defaults={
+    "content/products.json":{products:[]},
+    "content/blogs.json":{blogs:[]},
+    "content/videos.json":{videos:[]},
+    "content/site.json":{brandName:"Clink N Co",siteUrl:"https://clinkcouhgfds.netlify.app",whatsappNumber:"919810690926"}
+  };
+  const file=path.join(root,p);
+  if(!fs.existsSync(file)){
+    console.warn(`WARNING: ${p} is missing; using a safe empty default. Add this file to GitHub to restore its content.`);
+    return defaults[p] || {};
+  }
+  try { return JSON.parse(fs.readFileSync(file,"utf8")); }
+  catch(error){ throw new Error(`Invalid JSON in ${p}: ${error.message}`); }
+}
 function mkdir(p){fs.mkdirSync(p,{recursive:true})}
 function copyDir(src,dst){mkdir(dst);for(const item of fs.readdirSync(src,{withFileTypes:true})){const a=path.join(src,item.name),b=path.join(dst,item.name);item.isDirectory()?copyDir(a,b):fs.copyFileSync(a,b)}}
 function esc(s=""){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
